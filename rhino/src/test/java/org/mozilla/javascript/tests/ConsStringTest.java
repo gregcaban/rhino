@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mozilla.javascript.ConsString;
 import org.mozilla.javascript.Context;
+import org.mozilla.javascript.EcmaError;
 import org.mozilla.javascript.ScriptableObject;
 import org.mozilla.javascript.TopLevel;
 import org.mozilla.javascript.annotations.JSFunction;
@@ -27,6 +28,21 @@ public class ConsStringTest {
 
         current = new ConsString(new ConsString("a", "b"), new ConsString("c", "d"));
         assertEquals("abcd", current.toString());
+    }
+
+    @Test
+    public void appendBeyondMaxLength() {
+        CharSequence current = "a";
+        for (int i = 0; i < 30; i++) {
+            current = new ConsString(current, current);
+        }
+        final CharSequence half = current;
+        try (Context cx = Context.enter()) {
+            cx.initStandardObjects();
+            EcmaError e =
+                    Assertions.assertThrows(EcmaError.class, () -> new ConsString(half, half));
+            assertEquals("RangeError", e.getName());
+        }
     }
 
     @Test

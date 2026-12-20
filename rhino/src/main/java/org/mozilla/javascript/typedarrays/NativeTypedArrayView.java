@@ -1295,11 +1295,12 @@ public abstract class NativeTypedArrayView<T> extends NativeArrayBufferView
         if (offset < 0) {
             throw ScriptRuntime.rangeErrorById("msg.typed.array.bad.offset", offset);
         }
-        if (args[0] instanceof NativeTypedArrayView) {
-            NativeTypedArrayView<?> nativeView = (NativeTypedArrayView<?>) args[0];
+        Object source = isArg(args, 0) ? args[0] : Undefined.instance;
+        if (source instanceof NativeTypedArrayView) {
+            NativeTypedArrayView<?> nativeView = (NativeTypedArrayView<?>) source;
             self.setRange(nativeView, offset);
         } else {
-            self.setRange(cx, s, ScriptableObject.ensureScriptable(args[0]), offset);
+            self.setRange(cx, s, ScriptableObject.ensureScriptable(source), offset);
         }
 
         return Undefined.instance;

@@ -44,6 +44,9 @@ public class ConsString implements CharSequence, Serializable {
         left = str1;
         right = str2;
         length = left.length() + right.length();
+        if (length < 0) {
+            throw ScriptRuntime.rangeErrorById("msg.string.too.long");
+        }
         isFlat = false;
     }
 

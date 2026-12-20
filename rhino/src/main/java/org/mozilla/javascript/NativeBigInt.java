@@ -118,7 +118,20 @@ final class NativeBigInt extends ScriptableObject {
             return BigInteger.ZERO;
         }
 
-        BigInteger modulus = BigInteger.ONE.shiftLeft(bits); // 2^bits
+        // Values that already fit are returned as is, so that very large bit counts
+        // don't require building 2^bits.
+        if (isSigned
+                ? bigInt.bitLength() < bits
+                : bigInt.signum() >= 0 && bigInt.bitLength() <= bits) {
+            return bigInt;
+        }
+
+        BigInteger modulus;
+        try {
+            modulus = BigInteger.ONE.shiftLeft(bits); // 2^bits
+        } catch (ArithmeticException e) {
+            throw ScriptRuntime.rangeErrorById("msg.bigint.out.of.range.arithmetic");
+        }
 
         if (isSigned) {
             return asSignedN(bigInt, bits, modulus);

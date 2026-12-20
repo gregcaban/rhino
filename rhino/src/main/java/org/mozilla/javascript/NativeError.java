@@ -313,6 +313,9 @@ final class NativeError extends ScriptableObject {
     }
 
     private static String js_toSource(Context cx, VarScope scope, Object thisThing) {
+        if (thisThing == null) {
+            throw ScriptRuntime.typeErrorById("msg.called.null.or.undefined", "Error", "toSource");
+        }
         var thisObj = (Scriptable) thisThing;
         // Emulation of SpiderMonkey behavior
         Object name = ScriptableObject.getProperty(thisObj, "name");

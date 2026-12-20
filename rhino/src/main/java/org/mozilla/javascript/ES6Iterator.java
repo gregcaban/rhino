@@ -69,6 +69,10 @@ public abstract class ES6Iterator extends ScriptableObject {
     private static Object js_next(
             Context cx, JSFunction f, Object nt, VarScope s, Object thisObj, Object[] args) {
         ES6Iterator iterator = realThis(thisObj);
+        if (iterator.tag == null) {
+            // Only the prototype object is created without a tag
+            throw ScriptRuntime.typeErrorById("msg.incompat.call", "next");
+        }
         return iterator.next(cx, s);
     }
 

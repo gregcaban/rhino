@@ -5798,7 +5798,7 @@ public class ScriptRuntime {
         long longLen = NativeArray.getLengthProperty(cx, object);
         if (longLen > Integer.MAX_VALUE) {
             // arrays beyond  MAX_INT is not in Java in any case
-            throw new IllegalArgumentException();
+            throw rangeErrorById("msg.arraylength.too.big", String.valueOf(longLen));
         }
         int len = (int) longLen;
         if (len == 0) {

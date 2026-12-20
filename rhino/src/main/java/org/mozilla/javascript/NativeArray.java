@@ -174,7 +174,11 @@ public class NativeArray extends ScriptableObject implements List {
 
     private static BuiltInJSCodeExec<JSFunction> forCtor(BuiltInJSCodeExec<JSFunction> code) {
         return (cx, f, nt, s, thisObj, args) -> {
-            var realThis = ScriptRuntime.toObject(cx, f.getDeclarationScope(), args[0]);
+            var realThis =
+                    ScriptRuntime.toObject(
+                            cx,
+                            f.getDeclarationScope(),
+                            args.length > 0 ? args[0] : Undefined.instance);
             var realArgs = Arrays.copyOfRange(args, 1, args.length);
             return code.execute(cx, f, nt, s, realThis, realArgs);
         };
@@ -1107,6 +1111,11 @@ public class NativeArray extends ScriptableObject implements List {
             separator = ", ";
         } else {
             separator = ",";
+        }
+
+        // The separators alone would not fit in a string
+        if (length > 0 && (length - 1) * separator.length() > Integer.MAX_VALUE) {
+            throw ScriptRuntime.rangeErrorById("msg.string.too.long");
         }
 
         boolean haslast = false;

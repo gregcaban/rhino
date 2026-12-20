@@ -154,6 +154,9 @@ public class NativeCallSite extends ScriptableObject {
             return NOT_FOUND;
         }
         NativeCallSite cs = (NativeCallSite) obj;
+        if (cs.element == null) {
+            return "";
+        }
         StringBuilder sb = new StringBuilder();
         cs.element.renderJavaStyle(sb);
         return sb.toString();
